@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, LoaderCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '../../../shared/lib/queryKeys';
 
 import {
     getIntegrationSettings,
@@ -17,6 +19,7 @@ import { IntegrationForm } from './IntegrationForm'
 import styles from './IntegrationsSettings.module.css'
 
 export function IntegrationsSettings() {
+    const queryClient = useQueryClient();
     const [integrations, setIntegrations] = useState<IntegrationSettings[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isSaving, setIsSaving] = useState(false)
@@ -91,6 +94,9 @@ export function IntegrationsSettings() {
                 await createIntegration(data)
             }
 
+            await queryClient.invalidateQueries({
+                queryKey: queryKeys.integrations,
+            });
             closeForm()
         } catch (err) {
             setError(
@@ -127,6 +133,10 @@ export function IntegrationsSettings() {
             setIntegrations((prev) =>
                 prev.filter((item) => item.id !== integrationToDelete.id),
             )
+
+            await queryClient.invalidateQueries({
+                queryKey: queryKeys.integrations,
+            });
 
             setIntegrationToDelete(null)
         } catch (err) {

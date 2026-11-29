@@ -1,30 +1,23 @@
-import { useEffect, useState } from 'react'
-import { getIntegrations } from '../api/integrations'
-import type { Integration } from '../../entities/Integration/types'
+import { useQuery } from '@tanstack/react-query';
+import { getIntegrations } from '../api/integrations';
+import { queryKeys } from '../lib/queryKeys';
 
 export function useIntegrations() {
-  const [integrations, setIntegrations] = useState<Integration[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: queryKeys.integrations,
+    queryFn: ({ signal }) => getIntegrations(signal),
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+  });
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getIntegrations(controller.signal)
-      .then(({ integrations }) => setIntegrations(integrations))
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          setError('Failed to load integrations')
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false)
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  return { integrations, loading, error }
+  return {
+    integrations: query.data?.integrations ?? [],
+    loading: query.isPending,
+    isFetching: query.isFetching,
+    hasData: query.data !== undefined,
+    error: query.isError
+      ? 'Failed to load integrations'
+      : null,
+    refetch: query.refetch,
+  };
 }

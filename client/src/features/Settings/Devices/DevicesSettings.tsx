@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, LoaderCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '../../../shared/lib/queryKeys';
 
 import {
   getDevices,
@@ -19,6 +21,8 @@ import { DeviceStatus } from './DeviceStatus'
 import styles from './DevicesSettings.module.css'
 
 export function DevicesSettings() {
+  const queryClient = useQueryClient();
+
   const [devices, setDevices] = useState<Device[]>([])
   const [rooms, setRooms] = useState<Room[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -96,6 +100,18 @@ export function DevicesSettings() {
         await createDevice(data)
       }
 
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.devices,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rooms,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.power.all,
+        }),
+      ]);
+
       closeForm()
     } catch (err) {
       setError(
@@ -131,6 +147,17 @@ export function DevicesSettings() {
         prev.filter((device) => device.id !== deviceToDelete.id),
       )
 
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.devices,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rooms,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.power.all,
+        }),
+      ]);
       setDeviceToDelete(null)
     } catch (err) {
       setError(

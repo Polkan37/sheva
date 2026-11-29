@@ -1,30 +1,19 @@
-import { useEffect, useState } from 'react'
-import { getDevices, type Device } from '../api/devices'
+import { useQuery } from '@tanstack/react-query';
+
+import { getDevices } from '../api/devices';
+import { queryKeys } from '../lib/queryKeys';
 
 export function useDevices() {
-  const [devices, setDevices] = useState<Device[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+  const query = useQuery({
+    queryKey: queryKeys.devices,
+    queryFn: ({ signal }) => getDevices(signal),
+    refetchInterval: 60_000,
+  });
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getDevices(controller.signal)
-      .then(({ devices }) => {
-        setDevices(devices)
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          console.error('Failed to load devices:', error)
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false)
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  return { devices, isLoading }
+  return {
+    devices: query.data?.devices ?? [],
+    isLoading: query.isPending,
+    isFetching: query.isFetching,
+    error: query.error,
+  };
 }

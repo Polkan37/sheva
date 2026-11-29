@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 import { Plus, Pencil, Trash2, LoaderCircle } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '../../../shared/lib/queryKeys';
 
 import {
   getRooms,
@@ -17,6 +19,7 @@ import { RoomForm } from './RoomForm'
 import styles from './RoomsSettings.module.css'
 
 export function RoomsSettings() {
+  const queryClient = useQueryClient();
   const [rooms, setRooms] = useState<Room[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -85,6 +88,15 @@ export function RoomsSettings() {
         await createRoom(data)
       }
 
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rooms,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.devices,
+        }),
+      ]);
+
       closeForm()
     } catch (err) {
       setError(
@@ -117,6 +129,14 @@ export function RoomsSettings() {
       setRooms((prev) =>
         prev.filter((room) => room.id !== roomToDelete.id),
       )
+      await Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.rooms,
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.devices,
+        }),
+      ]);
       setRoomToDelete(null)
     } catch (err) {
       setError(

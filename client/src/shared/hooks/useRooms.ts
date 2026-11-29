@@ -1,22 +1,14 @@
-import { useEffect, useState } from 'react'
-import { getRooms, type Room } from '../api/rooms'
+import { useQuery } from '@tanstack/react-query';
+
+import { getRooms } from '../api/rooms';
+import { queryKeys } from '../lib/queryKeys';
 
 export function useRooms() {
-  const [rooms, setRooms] = useState<Room[]>([])
+  const { data } = useQuery({
+    queryKey: queryKeys.rooms,
+    queryFn: ({ signal }) => getRooms(signal),
+    refetchInterval: 60_000,
+  });
 
-  useEffect(() => {
-    const controller = new AbortController()
-
-    getRooms(controller.signal)
-      .then(({ rooms }) => setRooms(rooms))
-      .catch((error) => {
-        if (error.name !== 'AbortError') {
-          console.error('Failed to load rooms:', error)
-        }
-      })
-
-    return () => controller.abort()
-  }, [])
-
-  return rooms
+  return data?.rooms ?? [];
 }

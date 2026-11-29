@@ -1,59 +1,23 @@
+import { useQuery } from '@tanstack/react-query';
 
-import { useEffect, useState } from 'react';
-
-import { getPowerState, type PowerState } from '../api/power';
-
-const POLL_INTERVAL_MS = 60_000;
+import { getPowerState } from '../api/power';
+import { queryKeys } from '../lib/queryKeys';
 
 export function usePowerState(uid: string) {
-  const [state, setState] = useState<PowerState | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const query = useQuery({
+    queryKey: queryKeys.power.state(uid),
+    queryFn: ({ signal }) => getPowerState(uid, signal),
+    enabled: Boolean(uid),
+    staleTime: 30_000,
+    refetchInterval: 30_000,
+  });
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      try {
-        const result = await getPowerState(
-          uid,
-          controller.signal,
-        );
-
-        if (controller.signal.aborted) return;
-
-        setState(result);
-        setError(null);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        setError(
-          error instanceof Error
-            ? error.message
-            : 'Failed to load power state',
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    setState(null);
-    setLoading(true);
-    setError(null);
-
-    void load();
-
-    const interval = setInterval(() => {
-      void load();
-    }, POLL_INTERVAL_MS);
-
-    return () => {
-      clearInterval(interval);
-      controller.abort();
-    };
-  }, [uid]);
-
-  return { state, loading, error };
+  return {
+    state: query.data ?? null,
+    loading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.isError
+      ? query.error.message
+      : null,
+  };
 }

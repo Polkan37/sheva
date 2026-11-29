@@ -12,9 +12,9 @@ import IntegrationStatusCard from './IntegrationStatusCard';
 import styles from './Integrations.module.css';
 
 export const Integrations = memo(function Integrations() {
-  const { integrations, loading, error } = useIntegrations();
+  const { integrations, loading, error, hasData } = useIntegrations();
 
-  if (loading || error) {
+  if (loading || (error && !hasData)) {
     return (
       <div className="integrations">
         <IntegrationStatusCard
