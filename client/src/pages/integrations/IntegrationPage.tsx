@@ -9,11 +9,11 @@ import IntegrationStatusCard from '../../features/Integrations/IntegrationStatus
 import { LoaderCircle } from 'lucide-react'
 
 export function IntegrationPage() {
-  const { integrations, loading, error } = useIntegrations()
+  const { integrations, loading, error, hasData } = useIntegrations()
   const { uid } = useParams<{ uid: string }>()
 
   if (loading) return <div className="loading"><LoaderCircle size={32} className="spinner" /></div>
-  if (error) return <div>{error}</div>
+  if (error && !hasData) return <div>{error}</div>
 
   const integration = integrations.find(
     (integration) => integration.uid === uid
@@ -36,11 +36,11 @@ export function IntegrationPage() {
     integration: Integration
   }>
 
-  if (integration.availability === 'error') {
+  if (integration.availability === 'error' || integration.availability === 'loading') {
     return (
       <IntegrationStatusCard
         name={integration.name}
-        state="error"
+        state={integration.availability}
       />
     );
   }

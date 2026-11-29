@@ -67,7 +67,8 @@ export type Integration =
   | YasnoIntegration
   | WeatherIntegration
   | EcoFlowIntegration
-  | IntegrationFailure;
+  | IntegrationFailure
+  | IntegrationLoading;
 
 export type IntegrationsResponse = {
   integrations: Integration[];
@@ -187,4 +188,21 @@ export type EcoFlowIntegration = {
 
   lastSyncAt: string | null;
   lastError: string | null;
+};
+
+export type IntegrationLoading = {
+  id: string;
+  uid: string;
+  name: string;
+  type: string;
+
+  description: string | null;
+  enabled: boolean;
+
+  status: string;
+
+  lastSyncAt: string | null;
+  lastError: null;
+
+  availability: 'loading';
 };

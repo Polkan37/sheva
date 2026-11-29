@@ -94,20 +94,28 @@ export async function getUkrHmcWeather(): Promise<UkrHmcWeather> {
         lang: "ua",
     });
 
-    const response = await fetch(`${UKRHMC_URL}?${params.toString()}`, {
-        headers: {
-            Accept: "application/json, text/javascript, */*",
-            Referer: "https://www.meteo.gov.ua/",
-            "User-Agent": "Sheva/1.0",
+    const REQUEST_TIMEOUT_MS = 10_000;
+    const response = await fetch(
+        `${UKRHMC_URL}?${params.toString()}`,
+        {
+            headers: {
+                Accept: 'application/json, text/javascript, */*',
+                Referer: 'https://www.meteo.gov.ua/',
+                'User-Agent': 'Sheva/1.0',
+            },
+
+            signal: AbortSignal.timeout(
+                REQUEST_TIMEOUT_MS,
+            ),
         },
-    });
+    );
 
     if (!response.ok) {
         throw new Error(`UkrHMC request failed: ${response.status}`);
     }
 
     const raw = (await response.json()) as UkrHmcResponseRaw;
-    
+
     if (!raw?.data || typeof raw.data !== "object") {
         console.error("Unexpected UkrHMC response:", raw);
         throw new Error("UkrHMC returned invalid weather data");

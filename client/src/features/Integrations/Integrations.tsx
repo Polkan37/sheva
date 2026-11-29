@@ -38,12 +38,15 @@ export const Integrations = memo(function Integrations() {
       {sortedIntegrations.map(integration => {
         const config =
           integrationConfig[
-            integration.uid as keyof typeof integrationConfig
+          integration.uid as keyof typeof integrationConfig
           ];
 
         if (!config) return null;
 
-        if (integration.availability === 'error') {
+        if (
+          integration.availability === 'error' ||
+          integration.availability === 'loading'
+        ) {
           return (
             <Link
               key={integration.id}
@@ -51,7 +54,7 @@ export const Integrations = memo(function Integrations() {
             >
               <IntegrationStatusCard
                 name={integration.name}
-                state="error"
+                state={integration.availability}
               />
             </Link>
           );

@@ -8,7 +8,7 @@ import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import { eq } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 
-import { getIntegrations } from "../services/integrations/index.js";
+import { getIntegrationSnapshot } from '../services/integrations/manager.js';
 
 const NullableString = Type.Union([
     Type.String(),
@@ -54,46 +54,27 @@ export async function integrationsRoutes(app: FastifyInstance) {
             .from(integrations)
             .all();
 
-        const result = await Promise.all(
-            rows
-                .filter(integration => integration.enabled)
-                .map(async (integration) => {
-                    try {
-                        const data = await getIntegrations(
-                            integration.type,
-                            integration.id,
-                        );
+        const result = rows
+            .filter(integration => integration.enabled)
+            .map(integration => {
+                const snapshot = getIntegrationSnapshot(
+                    integration,
+                );
 
-                        const lastError =
-                            'lastError' in data &&
-                                typeof data.lastError === 'string'
-                                ? data.lastError
-                                : null;
+                return {
+                    ...integration,
+                    ...(snapshot.data ?? {}),
 
-                        return {
-                            ...integration,
-                            ...data,
-                            lastError,
-                            availability: lastError ? 'degraded' : 'ready',
-                        };
-                    } catch (error) {
-                        app.log.error(
-                            { err: error, integration: integration.uid },
-                            'Integration failed',
-                        );
+                    availability: snapshot.availability,
+                    lastSyncAt: snapshot.lastSyncAt,
+                    lastAttemptAt: snapshot.lastAttemptAt,
+                    lastError: snapshot.lastError,
+                };
+            });
 
-                        return {
-                            ...integration,
-                            availability: 'error',
-                            lastError: error instanceof Error
-                                ? error.message
-                                : 'Unknown integration error',
-                        };
-                    }
-                }),
-        );
-
-        return { integrations: result };
+        return {
+            integrations: result,
+        };
     });
 
 
