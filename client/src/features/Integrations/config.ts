@@ -3,6 +3,9 @@ import WeatherPage from './Ukrhmc/Page'
 import YasnoCard from './Yasno/Card'
 import YasnoPage from './Yasno/Page'
 
+import EcoFlowCard from './EcoFlow/Card'
+import EcoFlowPage from './EcoFlow/Page'
+
 export const integrationConfig = {
   yasno: {
     Card: YasnoCard,
@@ -11,5 +14,9 @@ export const integrationConfig = {
   ukrhmc: {
     Card: WeatherCard,
     Page: WeatherPage, 
-  }
+  },
+  ecoflow: {
+    Card: EcoFlowCard,
+    Page: EcoFlowPage,
+  },
 }

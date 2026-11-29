@@ -1,5 +1,6 @@
 import { getYasnoIntegrationData } from "./yasno.js";
 import { getUkrHmcWeather } from "./ukrhmc.js";
+import { getEcoFlowIntegrationData } from './ecoflow/index.js';
 
 type IntegrationHandler = {
   type: string;
@@ -17,6 +18,10 @@ const integrationRegistry: IntegrationHandler[] = [
     type: "weather",
     handler: async (_integrationId) =>
       getUkrHmcWeather(),
+  },
+  {
+    type: 'ecoflow',
+    handler: getEcoFlowIntegrationData,
   },
 ];
 

@@ -66,6 +66,7 @@ export type IntegrationFailure = {
 export type Integration =
   | YasnoIntegration
   | WeatherIntegration
+  | EcoFlowIntegration
   | IntegrationFailure;
 
 export type IntegrationsResponse = {
@@ -109,6 +110,80 @@ export type WeatherIntegration = {
   current: WeatherCurrent;
   forecast: WeatherForecastDay[];
   updatedAt: string;
+
+  lastSyncAt: string | null;
+  lastError: string | null;
+};
+
+
+export type EcoFlowStatus =
+  | 'charging'
+  | 'discharging'
+  | 'idle'
+  | 'unknown';
+
+export interface EcoFlowBattery {
+  type: 'main' | 'extra';
+
+  batteryPercent: number | null;
+  healthPercent: number | null;
+  cycles: number | null;
+  temperature: number | null;
+
+  voltage: number | null;
+  current: number | null;
+
+  designCapacity: number | null;
+  fullCapacity: number | null;
+  remainingCapacity: number | null;
+
+  inputWatts: number | null;
+  outputWatts: number | null;
+}
+
+export interface EcoFlowPower {
+  watts: number | null;
+  voltage: number | null;
+  current: number | null;
+  frequency: number | null;
+}
+
+export type EcoFlowIntegration = {
+  id: string;
+  uid: 'ecoflow';
+  type: 'ecoflow';
+
+  name: string;
+  description: string | null;
+  enabled: boolean;
+
+  availability: 'ready' | 'degraded';
+
+  model: string;
+  online: boolean | null;
+  status: EcoFlowStatus;
+
+  batteryPercent: number | null;
+  remainingMinutes: number | null;
+
+  inputWatts: number | null;
+  outputWatts: number | null;
+
+  acEnabled: boolean | null;
+  dcEnabled: boolean | null;
+  acConnected: boolean | null;
+
+  acInput: EcoFlowPower;
+  acOutput: EcoFlowPower;
+
+  solarInputWatts: number | null;
+
+  maxChargePercent: number | null;
+  minDischargePercent: number | null;
+
+  batteries: EcoFlowBattery[];
+
+  source: 'live' | 'cached';
 
   lastSyncAt: string | null;
   lastError: string | null;

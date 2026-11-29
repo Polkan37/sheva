@@ -25,7 +25,7 @@ export const Integrations = memo(function Integrations() {
     );
   }
 
-  const integrationOrder = ['yasno', 'ukrhmc'];
+  const integrationOrder = ['yasno', 'ecoflow', 'ukrhmc'];
 
   const sortedIntegrations = [...integrations].sort(
     (a, b) =>

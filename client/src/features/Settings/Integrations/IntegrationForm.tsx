@@ -85,8 +85,9 @@ export function IntegrationForm({
                     >
                         <option value="power_outages">Power outages</option>
                         <option value="weather">Weather</option>
+                        <option value="ecoflow">EcoFlow</option>
                         {integration &&
-                            !['power_outages', 'weather'].includes(form.type) && (
+                            !['power_outages', 'weather', 'ecoflow'].includes(form.type) && (
                                 <option value={form.type}>{form.type}</option>
                             )}
                     </select>
