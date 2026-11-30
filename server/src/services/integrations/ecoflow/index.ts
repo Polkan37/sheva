@@ -85,8 +85,8 @@ function getNumber(
 
   return typeof value === 'number' &&
     Number.isFinite(value)
-      ? value / divisor
-      : null;
+    ? value / divisor
+    : null;
 }
 
 function getPercentage(
@@ -98,8 +98,8 @@ function getPercentage(
   return value !== null &&
     value >= 0 &&
     value <= 100
-      ? value
-      : null;
+    ? value
+    : null;
 }
 
 function getBoolean(
@@ -121,6 +121,15 @@ function getBoolean(
 
 
 /* Battery mapping */
+function getTotalBatteryPercent(
+  data: EcoFlowQuota,
+): number | null {
+  return (
+    getPercentage(data, 'bms_emsStatus.f32LcdShowSoc') ??
+    getPercentage(data, 'bms_emsStatus.lcdShowSoc') ??
+    getPercentage(data, 'pd.soc')
+  );
+}
 
 function getBattery(
   data: EcoFlowQuota,
@@ -130,9 +139,9 @@ function getBattery(
   return {
     type,
 
-    batteryPercent: getPercentage(
-      data, `${prefix}.soc`,
-    ),
+    batteryPercent:
+      getPercentage(data, `${prefix}.f32ShowSoc`) ??
+      getPercentage(data, `${prefix}.soc`),
 
     healthPercent: getPercentage(
       data, `${prefix}.soh`,
@@ -344,9 +353,7 @@ function mapEcoFlowData(
     online: true,
     status,
 
-    batteryPercent: getPercentage(
-      data, 'pd.soc',
-    ),
+    batteryPercent: getTotalBatteryPercent(data),
 
     remainingMinutes: getRemainingMinutes(
       data,
@@ -446,9 +453,7 @@ async function fetchEcoFlowData(
 
     const quota = await getEcoFlowQuota(sn);
 
-    if (
-      getPercentage(quota, 'pd.soc') === null
-    ) {
+    if (getTotalBatteryPercent(quota) === null) {
       throw new Error('Invalid EcoFlow telemetry');
     }
 
